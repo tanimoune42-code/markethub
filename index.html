@@ -79,6 +79,18 @@ document.querySelectorAll("#products .card").forEach(c=>{
 c.style.display=c.innerText.toLowerCase().includes(q)?"block":"none";
 });
 }
+
+function signInWithPi() {
+  const state = crypto.randomUUID();
+  sessionStorage.setItem("pi_oauth_state", state);
+
+  Pi.signIn({
+    clientId: "hdraXRO-dOsBIjOkesPyVjOCJo1mVqyHnJ1ldOyaut8",
+    redirectUri: "https://tanimoune42-code.github.io/signin/callback",
+    scopes: ["username"],
+    state: state
+  });
+}
 </script>
 </body>
 </html>
