@@ -62,16 +62,61 @@ Pi.init({ version: "2.0" });
 function contactSeller(){
 alert("Seller contact will be available soon!");
 }
-function addProduct(){
-let n=document.getElementById("name").value;
-let p=document.getElementById("price").value;
-if(!n||!p){alert("Enter product name and price");return;}
-let d=document.createElement("div");
-d.className="card";
-d.innerHTML="<h3>"+n.replace(/[<>]/g,"")+"</h3><p class='price'>Price: "+Number(p)+" Pi</p>";
-document.getElementById("products").appendChild(d);
-document.getElementById("name").value="";
-document.getElementById("price").value="";
+function addProduct() {
+  let n = document.getElementById("name").value.trim();
+  let p = document.getElementById("price").value;
+
+  if (!n || !p || Number(p) <= 0) {
+    alert("Enter product name and price");
+    return;
+  }
+
+  let products = JSON.parse(
+    localStorage.getItem("marketProducts") || "[]"
+  );
+
+  products.push({name: n, price: p});
+
+  localStorage.setItem("marketProducts", JSON.stringify(products));
+
+  let d = document.createElement("div");
+  d.className = "card";
+
+  let h = document.createElement("h3");
+  h.textContent = n;
+
+  let price = document.createElement("p");
+  price.textContent = "Price: " + Number(p) + " Pi";
+
+  d.appendChild(h);
+  d.appendChild(price);
+
+  document.getElementById("products").appendChild(d);
+
+  document.getElementById("name").value = "";
+  document.getElementById("price").value = "";
+}function displayProducts() {
+  let products = JSON.parse(
+    localStorage.getItem("marketProducts") || "[]"
+  );
+
+  let container = document.getElementById("products");
+  container.innerHTML = "";
+
+  products.forEach(item => {
+    let d = document.createElement("div");
+    d.className = "card";
+
+    let h = document.createElement("h3");
+    h.textContent = item.name;
+
+    let p = document.createElement("p");
+    p.textContent = "Price: " + Number(item.price) + " Pi";
+
+    d.appendChild(h);
+    d.appendChild(p);
+    container.appendChild(d);
+  });
 }
 function searchProducts(){
 let q=document.getElementById("search").value.toLowerCase();
@@ -91,6 +136,7 @@ function signInWithPi() {
     state: state
   });
 }
+displayProducts();
 </script>
 </body>
 </html>
