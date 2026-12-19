@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MarketHub</title>
+
 <style>
 body{font-family:Arial;background:#f4f5f7;margin:0;color:#222}
 header{background:#39216b;color:white;padding:22px;text-align:center}
@@ -14,41 +15,32 @@ main{padding:15px}
 .card{background:white;padding:18px;margin:12px 0;border-radius:12px;box-shadow:0 2px 7px #ddd}
 button{background:#39216b;color:white;border:0;padding:12px 18px;border-radius:8px}
 .price{color:#16834b;font-weight:bold}
-</style><script src="https://sdk.minepi.com/pi-sdk.js"></script>
+</style>
+
+<script src="https://sdk.minepi.com/pi-sdk.js"></script>
 <script>
-Pi.init({ version: "2.0" });
+window.addEventListener("load", function () {
+  if (window.Pi) Pi.init({ version: "2.0" });
+});
 </script>
 </head>
+
 <body>
 <header>
 <h1>🛍️ MarketHub</h1>
 <p>Buy and Sell with Pi Network</p>
+<button onclick="signInWithPi()">Sign in with Pi</button>
+<p id="user"></p>
 </header>
+
 <div class="search">
 <input id="search" placeholder="Search products..." oninput="searchProducts()">
 </div>
+
 <main>
 <h2>Available Products</h2>
-<div id="products">
-<div class="card">
-<h3>📱 Mobile Phone</h3>
-<p>Good quality smartphone</p>
-<p class="price">Price: 25 Pi</p>
-<button onclick="contactSeller()">Contact Seller</button>
-</div>
-<div class="card">
-<h3>👟 Shoes</h3>
-<p>Beautiful everyday shoes</p>
-<p class="price">Price: 5 Pi</p>
-<button onclick="contactSeller()">Contact Seller</button>
-</div>
-<div class="card">
-<h3>⌚ Watch</h3>
-<p>Modern wrist watch</p>
-<p class="price">Price: 3 Pi</p>
-<button onclick="contactSeller()">Contact Seller</button>
-</div>
-</div>
+<div id="products"></div>
+
 <h2>Sell Your Product</h2>
 <div class="card">
 <input id="name" placeholder="Product name">
@@ -58,84 +50,85 @@ Pi.init({ version: "2.0" });
 <button onclick="addProduct()">Add Product</button>
 </div>
 </main>
+
 <script>
-function contactSeller(){
-alert("Seller contact will be available soon!");
+const defaultProducts = [
+ {name:"📱 Mobile Phone",price:25},
+ {name:"👟 Shoes",price:5},
+ {name:"⌚ Watch",price:3}
+];
+
+function getProducts(){
+ try{
+  let saved=JSON.parse(localStorage.getItem("marketProducts"));
+  return Array.isArray(saved) ? saved : defaultProducts;
+ }catch(e){
+  return defaultProducts;
+ }
 }
-function addProduct() {
-  let n = document.getElementById("name").value.trim();
-  let p = document.getElementById("price").value;
 
-  if (!n || !p || Number(p) <= 0) {
-    alert("Enter product name and price");
-    return;
-  }
+function saveProducts(products){
+ localStorage.setItem("marketProducts",JSON.stringify(products));
+}
 
-  let products = JSON.parse(
-    localStorage.getItem("marketProducts") || "[]"
-  );
+function displayProducts(){
+ let products=getProducts();
+ let container=document.getElementById("products");
+ container.innerHTML="";
 
-  products.push({name: n, price: p});
-
-  localStorage.setItem("marketProducts", JSON.stringify(products));
-
-  let d = document.createElement("div");
-  d.className = "card";
-
-  let h = document.createElement("h3");
-  h.textContent = n;
-
-  let price = document.createElement("p");
-  price.textContent = "Price: " + Number(p) + " Pi";
-
+ products.forEach(item=>{
+  let d=document.createElement("div");
+  d.className="card";
+  let h=document.createElement("h3");
+  h.textContent=item.name;
+  let p=document.createElement("p");
+  p.className="price";
+  p.textContent="Price: "+Number(item.price)+" Pi";
   d.appendChild(h);
-  d.appendChild(price);
-
-  document.getElementById("products").appendChild(d);
-
-  document.getElementById("name").value = "";
-  document.getElementById("price").value = "";
-}function displayProducts() {
-  let products = JSON.parse(
-    localStorage.getItem("marketProducts") || "[]"
-  );
-
-  let container = document.getElementById("products");
-  container.innerHTML = "";
-
-  products.forEach(item => {
-    let d = document.createElement("div");
-    d.className = "card";
-
-    let h = document.createElement("h3");
-    h.textContent = item.name;
-
-    let p = document.createElement("p");
-    p.textContent = "Price: " + Number(item.price) + " Pi";
-
-    d.appendChild(h);
-    d.appendChild(p);
-    container.appendChild(d);
-  });
+  d.appendChild(p);
+  container.appendChild(d);
+ });
 }
+
+function addProduct(){
+ let n=document.getElementById("name").value.trim();
+ let p=document.getElementById("price").value;
+
+ if(!n || !p || Number(p)<=0){
+  alert("Enter product name and valid price");
+  return;
+ }
+
+ let products=getProducts();
+ products.push({name:n,price:Number(p)});
+ saveProducts(products);
+ displayProducts();
+
+ document.getElementById("name").value="";
+ document.getElementById("price").value="";
+ alert("Product added successfully!");
+}
+
 function searchProducts(){
-let q=document.getElementById("search").value.toLowerCase();
-document.querySelectorAll("#products .card").forEach(c=>{
-c.style.display=c.innerText.toLowerCase().includes(q)?"block":"none";
-});
+ let q=document.getElementById("search").value.toLowerCase();
+ document.querySelectorAll("#products .card").forEach(c=>{
+  c.style.display=c.innerText.toLowerCase().includes(q)?"block":"none";
+ });
 }
 
-function signInWithPi() {
-  const state = crypto.randomUUID();
-  sessionStorage.setItem("pi_oauth_state", state);
-
-  Pi.signIn({
-    clientId: "hdraXRO-dOsBIjOkesPyVjOCJo1mVqyHnJ1ldOyaut8",
-    redirectUri: "https://tanimoune42-code.github.io/signin/callback",
-    scopes: ["username"],
-    state: state
-  });
+async function signInWithPi(){
+ try{
+  if(!window.Pi){
+   alert("Please open MarketHub in Pi Browser.");
+   return;
+  }
+  const auth=await Pi.authenticate(["username"]);
+  document.getElementById("user").textContent="Welcome "+auth.user.username;
+ }catch(e){
+  alert("Pi sign-in failed. Please try again.");
+ }
 }
+
 displayProducts();
 </script>
 </body>
