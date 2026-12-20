@@ -19,8 +19,14 @@ button{background:#39216b;color:white;border:0;padding:12px 18px;border-radius:8
 
 <script src="https://sdk.minepi.com/pi-sdk.js"></script>
 <script>
+let piReady = Promise.resolve();
+
 window.addEventListener("load", function () {
-  if (window.Pi) Pi.init({ version: "2.0" });
+  if (window.Pi) {
+    piReady = Promise.resolve(
+      window.Pi.init({ version: "2.0" })
+    );
+  }
 });
 </script>
 </head>
@@ -117,16 +123,22 @@ function searchProducts(){
 }
 
 async function signInWithPi(){
- try{
-  if(!window.Pi){
-   alert("Please open MarketHub in Pi Browser.");
-   return;
+  try {
+    if (!window.Pi) {
+      alert("Please open MarketHub in Pi Browser.");
+      return;
+    }
+
+    await piReady;
+
+    const auth = await window.Pi.authenticate(["username"]);
+
+    document.getElementById("user").textContent =
+      "Welcome " + auth.user.username;
+
+  } catch (e) {
+    alert("Pi sign-in failed: " + (e.message || e));
   }
-  const auth=await Pi.authenticate(["username"]);
-  document.getElementById("user").textContent="Welcome "+auth.user.username;
- }catch(e){
-  alert("Pi sign-in failed. Please try again.");
- }
 }
 
 displayProducts();
