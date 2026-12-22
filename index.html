@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -18,17 +19,6 @@ button{background:#39216b;color:white;border:0;padding:12px 18px;border-radius:8
 </style>
 
 <script src="https://sdk.minepi.com/pi-sdk.js"></script>
-<script>
-let piReady = Promise.resolve();
-
-window.addEventListener("load", function () {
-  if (window.Pi) {
-    piReady = Promise.resolve(
-      window.Pi.init({ version: "2.0" })
-    );
-  }
-});
-</script>
 </head>
 
 <body>
@@ -45,7 +35,7 @@ window.addEventListener("load", function () {
 
 <main>
 <h2>Available Products</h2>
-<div id="products"></div>
+<div id="products">Loading products...</div>
 
 <h2>Sell Your Product</h2>
 <div class="card">
@@ -58,90 +48,114 @@ window.addEventListener("load", function () {
 </main>
 
 <script>
-const defaultProducts = [
- {name:"📱 Mobile Phone",price:25},
- {name:"👟 Shoes",price:5},
- {name:"⌚ Watch",price:3}
-];
+let piReady = Promise.resolve();
 
-function getProducts(){
- try{
-  let saved=JSON.parse(localStorage.getItem("marketProducts"));
-  return Array.isArray(saved) ? saved : defaultProducts;
- }catch(e){
-  return defaultProducts;
- }
-}
-
-function saveProducts(products){
- localStorage.setItem("marketProducts",JSON.stringify(products));
-}
-
-function displayProducts(){
- let products=getProducts();
- let container=document.getElementById("products");
- container.innerHTML="";
-
- products.forEach(item=>{
-  let d=document.createElement("div");
-  d.className="card";
-  let h=document.createElement("h3");
-  h.textContent=item.name;
-  let p=document.createElement("p");
-  p.className="price";
-  p.textContent="Price: "+Number(item.price)+" Pi";
-  d.appendChild(h);
-  d.appendChild(p);
-  container.appendChild(d);
- });
-}
-
-function addProduct(){
- let n=document.getElementById("name").value.trim();
- let p=document.getElementById("price").value;
-
- if(!n || !p || Number(p)<=0){
-  alert("Enter product name and valid price");
-  return;
- }
-
- let products=getProducts();
- products.push({name:n,price:Number(p)});
- saveProducts(products);
- displayProducts();
-
- document.getElementById("name").value="";
- document.getElementById("price").value="";
- alert("Product added successfully!");
-}
-
-function searchProducts(){
- let q=document.getElementById("search").value.toLowerCase();
- document.querySelectorAll("#products .card").forEach(c=>{
-  c.style.display=c.innerText.toLowerCase().includes(q)?"block":"none";
- });
+if (window.Pi) {
+  piReady = Promise.resolve(window.Pi.init({version:"2.0"}));
 }
 
 async function signInWithPi(){
-  try {
-    if (!window.Pi) {
+  try{
+    if(!window.Pi){
       alert("Please open MarketHub in Pi Browser.");
       return;
     }
-
     await piReady;
-
     const auth = await window.Pi.authenticate(["username"]);
-
     document.getElementById("user").textContent =
       "Welcome " + auth.user.username;
-
-  } catch (e) {
+  }catch(e){
     alert("Pi sign-in failed: " + (e.message || e));
   }
 }
 
-displayProducts();
+function searchProducts(){
+  const q = document.getElementById("search").value.toLowerCase();
+  document.querySelectorAll("#products .card").forEach(card=>{
+    card.style.display =
+      card.innerText.toLowerCase().includes(q) ? "block" : "none";
+  });
+}
 </script>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+
+import {
+  getFirestore,
+  collection,
+  addDoc,
+  onSnapshot
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyD3fFsV0wexe6JplBfUFZo5tEioP-Js1r4",
+  authDomain: "makethub-fa039.firebaseapp.com",
+  projectId: "makethub-fa039",
+  storageBucket: "makethub-fa039.firebasestorage.app",
+  messagingSenderId: "130006714655",
+  appId: "1:130006714655:web:3d325b63f283e1e5d6882a",
+  measurementId: "G-9FX9ZE8ZCQ"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+const productsArea = document.getElementById("products");
+
+onSnapshot(collection(db,"products"), snapshot=>{
+  productsArea.innerHTML = "";
+
+  snapshot.forEach(doc=>{
+    const item = doc.data();
+    const card = document.createElement("div");
+    card.className = "card";
+
+    const title = document.createElement("h3");
+    title.textContent = item.name || "Unnamed product";
+
+    const price = document.createElement("p");
+    price.className = "price";
+    price.textContent = "Price: " + Number(item.price) + " Pi";
+
+    card.appendChild(title);
+    card.appendChild(price);
+    productsArea.appendChild(card);
+  });
+
+  if(snapshot.empty){
+    productsArea.textContent = "No products available yet.";
+  }
+  searchProducts();
+}, error=>{
+  productsArea.textContent = "Database error: " + error.message;
+});
+
+window.addProduct = async function(){
+  const name = document.getElementById("name").value.trim();
+  const price = Number(document.getElementById("price").value);
+
+  if(!name || !Number.isFinite(price) || price <= 0){
+    alert("Enter product name and valid price");
+    return;
+  }
+
+  try{
+    await addDoc(collection(db,"products"),{
+      name:name,
+      price:price
+    });
+
+    document.getElementById("name").value = "";
+    document.getElementById("price").value = "";
+
+    alert("Product added successfully!");
+  }catch(error){
+    alert("Firebase error: " + error.message);
+  }
+};
+</script>
+
 </body>
 </html>
+
