@@ -114,7 +114,17 @@ onSnapshot(collection(db,"products"), snapshot=>{
     const title = document.createElement("h3");
     title.textContent = item.name || "Unnamed product";
 
-    const price = document.createElement("p");
+   const photo = document.createElement("img");
+photo.src = item.image || "";
+photo.alt = item.name || "Product image";
+photo.style.width = "100%";
+photo.style.maxHeight = "180px";
+photo.style.objectFit = "cover";
+photo.style.borderRadius = "10px";
+
+if (item.image) {
+  card.appendChild(photo);
+} const price = document.createElement("p");
     price.className = "price";
     price.textContent = "Price: " + Number(item.price) + " Pi";
 
