@@ -125,7 +125,9 @@ photo.style.borderRadius = "10px";
 
 if (item.image) {
   card.appendChild(photo);
-} const price = document.createElement("p");
+}
+
+const price = document.createElement("p");
     price.className = "price";
     price.textContent = "Price: " + Number(item.price) + " Pi";
 
@@ -158,8 +160,9 @@ const image = document.getElementById("image").value.trim();
   image:image
 });
 
-    document.getElementById("name").value = "";
-    document.getElementById("price").value = "";
+  document.getElementById("name").value = "";
+document.getElementById("price").value = "";
+document.getElementById("image").value = "";
 
     alert("Product added successfully!");
   }catch(error){
