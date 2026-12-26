@@ -132,9 +132,17 @@ const price = document.createElement("p");
     price.textContent = "Price: " + Number(item.price) + " Pi";
 
     card.appendChild(title);
-    card.appendChild(price);
-    productsArea.appendChild(card);
-  });
+
+if (item.name === "Samsung Server RAM 16GB DDR3") {
+  const description = document.createElement("p");
+  description.textContent =
+    "4 x 16GB = 64GB total | DDR3 PC3-10600R | 1333 MHz | ECC Registered Server RAM";
+  card.appendChild(description);
+}
+
+card.appendChild(price);
+productsArea.appendChild(card);
+    
 
   if(snapshot.empty){
     productsArea.textContent = "No products available yet.";
