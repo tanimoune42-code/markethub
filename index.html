@@ -61,10 +61,19 @@ async function signInWithPi(){
       alert("Please open MarketHub in Pi Browser.");
       return;
     }
+
     await piReady;
-    const auth = await window.Pi.authenticate(["username"]);
-    document.getElementById("user").textContent =
-      "Welcome " + auth.user.username;
+
+    const state = crypto.randomUUID();
+    sessionStorage.setItem("pi_oauth_state", state);
+
+    window.Pi.signIn({
+      clientId: "hdraXRO-dOsBIjOkesPyVjOCJo1mVqyHnJ1ldOyaut8",
+      redirectUri: "https://tanimoune42-code.github.io/markethub/signin/callback",
+      scopes: ["username"],
+      state: state
+    });
+
   }catch(e){
     alert("Pi sign-in failed: " + (e.message || e));
   }
