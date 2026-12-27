@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Pi Sign-In Callback</title>
+</head>
+<body>
+<h2>MarketHub Pi Sign-In</h2>
+<p id="status">Receiving Pi Sign-In response...</p>
+
+<script>
+const params = new URLSearchParams(window.location.search);
+const token = params.get("access_token");
+
+if (token) {
+  document.getElementById("status").textContent =
+    "Pi Sign-In response received.";
+} else {
+  document.getElementById("status").textContent =
+    "No Pi access token received.";
+}
+</script>
+</body>
+</html>
