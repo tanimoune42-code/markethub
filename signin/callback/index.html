@@ -3,26 +3,65 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MarketHub Pi Callback</title>
+<title>MarketHub Pi Sign-In</title>
 </head>
 <body>
 <h2>MarketHub Pi Sign-In</h2>
-<p id="status">Checking Pi response...</p>
+<p id="status">Checking Pi Sign-In...</p>
 
 <script>
-const params = new URLSearchParams(
-  window.location.hash.substring(1)
-);
+(async function () {
+  const status = document.getElementById("status");
+  const params = new URLSearchParams(location.hash.slice(1));
 
-const token = params.get("access_token");
+  const expectedState = sessionStorage.getItem("pi_oauth_state");
+  const receivedState = params.get("state");
 
-if (token) {
-  document.getElementById("status").textContent =
-    "Pi Sign-In response received successfully!";
-} else {
-  document.getElementById("status").textContent =
-    "No Pi access token received.";
-}
+  sessionStorage.removeItem("pi_oauth_state");
+
+  const error = params.get("error");
+
+  if (error) {
+    status.textContent = "Pi Sign-In failed: " + error;
+    history.replaceState(null, "", location.pathname);
+    return;
+  }
+
+  if (!expectedState || receivedState !== expectedState) {
+    status.textContent = "Security check failed. Please try again.";
+    history.replaceState(null, "", location.pathname);
+    return;
+  }
+
+  const token = params.get("access_token");
+
+  history.replaceState(null, "", location.pathname);
+
+  if (!token) {
+    status.textContent = "No Pi access token received.";
+    return;
+  }
+
+  try {
+    const response = await fetch("https://api.minepi.com/v2/me", {
+      headers: {
+        Authorization: "Bearer " + token
+      }
+    });
+
+    if (!response.ok) {
+      throw new Error("Pi verification failed.");
+    }
+
+    const user = await response.json();
+
+    status.textContent =
+      "Welcome to MarketHub, " + user.username + "!";
+
+  } catch (error) {
+    status.textContent = error.message;
+  }
+})();
 </script>
 </body>
 </html>
