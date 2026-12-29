@@ -56,28 +56,34 @@ if (window.Pi) {
 }
 
 async function signInWithPi(){
-  try{
-    if(!window.Pi){
+  try {
+    if (!window.Pi) {
       alert("Please open MarketHub in Pi Browser.");
       return;
     }
 
     await piReady;
 
-    const state = crypto.randomUUID();
-    sessionStorage.setItem("pi_oauth_state", state);
+    const scopes = ["username"];
 
-    window.Pi.signIn({
-      clientId: "hdraXRO-dOsBIjOkesPyVjOCJo1mVqyHnJ1ldOyaut8",
-      redirectUri: "https://tanimoune42-code.github.io/markethub/signin/callback",
-      scopes: ["username"],
-      state: state
-    });
+    const auth = await window.Pi.authenticate(
+      scopes,
+      function(payment) {
+        console.log("Incomplete payment:", payment);
+      }
+    );
 
-  }catch(e){
-    alert("Pi sign-in failed: " + (e.message || e));
+    document.getElementById("user").textContent =
+      "Welcome " + auth.user.username;
+
+    alert("Pi Sign-In successful!");
+
+  } catch (error) {
+    alert("Pi Sign-In failed: " + (error.message || error));
   }
 }
+
+    
 
 function searchProducts(){
   const q = document.getElementById("search").value.toLowerCase();
