@@ -54,7 +54,7 @@ let piReady = Promise.resolve();
 if (window.Pi) {
   piReady = Promise.resolve(window.Pi.init({version:"2.0"}));
 }
-
+console.log("Pi SDK:", window.Pi);
 async function signInWithPi(){
   try {
     if (!window.Pi) {
