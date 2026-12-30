@@ -64,7 +64,7 @@ async function signInWithPi(){
 
     await piReady;
 
-    const scopes = ["username"];
+    const scopes = ["username", "payments"];
 
     const auth = await window.Pi.authenticate(
       scopes,
