@@ -26,7 +26,17 @@ button{background:#39216b;color:white;border:0;padding:12px 18px;border-radius:8
 <h1>🛍️ MarketHub</h1>
 <p>Buy and Sell with Pi Network</p>
 <button onclick="signInWithPi()">Sign in with Pi</button>
-<p id="user"></p>
+<p id="user"></p><div class="card">
+<h3>Register / Sign Up</h3>
+<input id="email" type="email" placeholder="Your Email">
+<br><br>
+<input id="password" type="password" placeholder="Create Password">
+<br><br>
+<button onclick="registerUser()">Create Account</button>
+<button onclick="loginUser()">Login</button>
+<button onclick="logoutUser()">Logout</button>
+<p id="authMessage"></p>
+</div>
 </header>
 
 <div class="search">
@@ -96,7 +106,12 @@ function searchProducts(){
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-
+import {
+  getAuth,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  signOut
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 import {
   getFirestore,
   collection,
@@ -116,7 +131,7 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
-
+const auth = getAuth(app);
 const productsArea = document.getElementById("products");
 
 onSnapshot(collection(db,"products"), snapshot=>{
@@ -166,7 +181,45 @@ productsArea.appendChild(card);
 }, error=>{
   productsArea.textContent = "Database error: " + error.message;
 });
+window.registerUser = async function(){
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
 
+  try {
+    await createUserWithEmailAndPassword(auth, email, password);
+    document.getElementById("authMessage").textContent =
+      "Account created successfully!";
+    alert("Registration successful!");
+  } catch(error) {
+    document.getElementById("authMessage").textContent =
+      error.message;
+  }
+};
+
+window.loginUser = async function(){
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  try {
+    await signInWithEmailAndPassword(auth, email, password);
+    document.getElementById("authMessage").textContent =
+      "Login successful!";
+    alert("Welcome to MarketHub!");
+  } catch(error) {
+    document.getElementById("authMessage").textContent =
+      error.message;
+  }
+};
+
+window.logoutUser = async function(){
+  try {
+    await signOut(auth);
+    document.getElementById("authMessage").textContent =
+      "You have logged out.";
+  } catch(error) {
+    alert(error.message);
+  }
+};
 window.addProduct = async function(){
   const name = document.getElementById("name").value.trim();
   const price = Number(document.getElementById("price").value);
