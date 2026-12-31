@@ -107,18 +107,18 @@ function searchProducts(){
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 import {
-  getAuth,
-  createUserWithEmailAndPassword,
-  signInWithEmailAndPassword,
-  signOut
-} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-import {
   getFirestore,
   collection,
   addDoc,
   onSnapshot
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
-
+import {
+  getAuth,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  signOut,
+  onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 const firebaseConfig = {
   apiKey: "AIzaSyD3fFsV0wexe6JplBfUFZo5tEioP-Js1r4",
   authDomain: "makethub-fa039.firebaseapp.com",
@@ -132,6 +132,15 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 const auth = getAuth(app);
+onAuthStateChanged(auth, user => {
+  if (user) {
+    document.getElementById("user").textContent =
+      "Logged in as: " + user.email;
+  } else {
+    document.getElementById("user").textContent =
+      "Not logged in";
+  }
+});
 const productsArea = document.getElementById("products");
 
 onSnapshot(collection(db,"products"), snapshot=>{
