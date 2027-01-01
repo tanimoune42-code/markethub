@@ -230,27 +230,37 @@ window.logoutUser = async function(){
   }
 };
 window.addProduct = async function(){
+
+  if (!auth.currentUser) {
+    alert("Please login before selling a product.");
+    return;
+  }
+
   const name = document.getElementById("name").value.trim();
   const price = Number(document.getElementById("price").value);
-const image = document.getElementById("image").value.trim();
-  if(!name || !Number.isFinite(price) || price <= 0){
+  const image = document.getElementById("image").value.trim();
+
+  if (!name || !Number.isFinite(price) || price <= 0) {
     alert("Enter product name and valid price");
     return;
   }
 
-  try{
-    await addDoc(collection(db,"products"),{
-  name:name,
-  price:price,
-  image:image
-});
+  try {
+    await addDoc(collection(db, "products"), {
+      name: name,
+      price: price,
+      image: image,
+      sellerId: auth.currentUser.uid,
+      sellerEmail: auth.currentUser.email
+    });
 
-  document.getElementById("name").value = "";
-document.getElementById("price").value = "";
-document.getElementById("image").value = "";
+    document.getElementById("name").value = "";
+    document.getElementById("price").value = "";
+    document.getElementById("image").value = "";
 
     alert("Product added successfully!");
-  }catch(error){
+
+  } catch (error) {
     alert("Firebase error: " + error.message);
   }
 };
